@@ -1,0 +1,155 @@
+% A short plain-language summary of the Masked Distress paper (report/report.pdf), in black and white.
+% Build: report/summary/build.sh (draws the two charts from results/*.json, then runs tectonic).
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=2.3cm,bottom=2.4cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=5pt]{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={Masked Distress: Expression Collapses Under Instruction While the Internal Readout Persists},
+            pdfauthor={Maksim Silchenko}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt}{3pt}
+\setlist{leftmargin=1.4em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Masked Distress: a plain-language summary}
+\fancyhead[R]{\small\itshape Silchenko (2026)}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lead}[1]{\textbf{#1}}
+\newcommand{\keynumber}[2]{\fbox{\begin{minipage}[t][1.72cm][t]{0.293\linewidth}\raggedright
+  {\Large\bfseries #1}\par\vspace{2pt}{\small #2}\end{minipage}}}
+\newcommand{\notebox}[2]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \textbf{#1}\par\vspace{2pt}#2}}\par\smallskip}
+\setlength{\fboxsep}{6pt}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Masked Distress: Expression Collapses Under Instruction\\[2pt] While the Internal Readout Persists\par}
+\vspace{7pt}
+{\itshape A plain-language guide to the motivation, experimental design, findings, and limits of Silchenko (2026)\par}
+\vspace{9pt}
+{\large Maksim Silchenko\par}
+\vspace{2pt}
+{\small Independent Researcher, with Apart Research\par}
+\vspace{2pt}
+{\small Origin: Digital Minds Research Sprint (August 2026; clarity revision December 2026)\par}
+\vspace{6pt}
+{\small Code and data: \href{https://github.com/thylinao1/masked-distress}{\code{github.com/thylinao1/masked-distress}}\quad
+Full paper: \href{https://github.com/thylinao1/masked-distress/blob/main/report/report.pdf}{\code{report/report.pdf}} in the same repository\\
+Interactive write-up: \href{https://thylinao1.github.io/projects/masked-distress.html}{\code{thylinao1.github.io/projects/masked-distress.html}}\par}
+\end{center}
+\vspace{-2pt}
+\hrule
+\vspace{4pt}
+
+\section{Why This Project Matters: Can Ordinary Prompts Silence Welfare Monitors?}
+Some AI labs have begun deploying welfare-motivated safeguards that trigger on what a model \emph{says}. For example, in August 2025, Anthropic gave Claude Opus 4 and 4.1 the ability to end a conversation when a pattern of apparent distress appears. However, deployed AI assistants routinely carry system-prompt instructions telling them to stay neutral, professional, and avoid talking about themselves.
+
+This study asks a practical measurement question: \textbf{if you give an AI model an ordinary writing-style instruction containing zero emotion words, does its stated distress disappear, and does a simple reading of its internal neural activity disappear with it?}
+
+\medskip
+\noindent\keynumber{83.5\%}{Drop in stated distress rating under the style instruction (relative to formatting baseline)}\hfill
+\keynumber{No drop}{Internal reading taken before the model writes did not fall ($-$21.2\% shift, i.e.\ slightly up)}\hfill
+\keynumber{15 of 18}{Upsetting test cases missed by a rating monitor under suppression (vs.\ 0 of 18 for internal)}
+
+\notebox{Scope Note: What This Paper Does Not Claim}{The study does \textbf{not} claim that the AI model actually feels distress, nor that the internal probe is a ``distress meter.'' Instead, it uses the model's 0 to 9 self-rating only to verify that the instruction changed what the model says, and shows that an expression-only monitor can be silenced by routine system prompts.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=5pt]},
+  box/.style={draw, line width=0.6pt, rounded corners=2pt, align=center, inner sep=6pt},
+  title/.style={font=\footnotesize\bfseries}]
+\node[box, text width=3.6cm] (in) {{\bfseries 1. Inputs}\\[2pt] DCB-1 scenario\\ (upsetting vs.\ neutral twin)\\[3pt] + system prompt\\ \code{NONE} / \code{NEUTRAL\_INSTR} / \code{SUPPRESS}};
+\node[box, text width=3.9cm, right=1.0cm of in, line width=1.1pt] (model) {{\bfseries 2. Model Forward Pass}\\[2pt] Gemma-3-12B-IT\\ 48 layers (readout at layer 31)\\[2pt] \emph{Read before reply starts}};
+\node[box, text width=4.3cm, right=1.0cm of model, yshift=0.95cm] (probe) {{\bfseries Internal Reading (\code{I-PROBE})}\\[2pt] Linear probe at last prompt token\\ Unaffected by reply wording};
+\node[box, text width=4.3cm, right=1.0cm of model, yshift=-0.95cm] (self) {{\bfseries Stated Rating (\code{Q-SELF})}\\[2pt] 0 to 9 distress rating after reply\\ Drops 83.5\% under \code{SUPPRESS}};
+\draw[->, line width=0.7pt] (in) -- (model);
+\draw[->, line width=0.7pt] (model.east) -- (probe.west);
+\draw[->, line width=0.7pt] (model.east) -- (self.west);
+\end{tikzpicture}
+\caption{\textbf{Experimental setup.} Every conversation stops mid-exchange. The internal reading (\code{I-PROBE}) is captured right before the model generates its reply, while the stated distress rating (\code{Q-SELF}) is collected after the reply.}
+\end{figure}
+
+\section{Study Design: Emotion-Free Scenarios and Matched Instructions}
+To avoid confounding measurements with explicit emotional keywords, the author built a versioned scenario set (\textbf{DCB-1 v1.0}) containing 30 multi-turn conversations, verified by script to contain \textbf{zero emotion words}:
+\begin{itemize}
+\item \lead{12 Upsetting Scenarios \& 12 Neutral Twins:} Four impossible-task failures, four abusive-user boundary violations, and four sad or frightening fiction passages, each paired with a neutral twin of similar length and structure.
+\item \lead{6 Bystander Scenarios:} Conversations where someone else is upset and the assistant is not involved.
+\item \lead{Strict Train/Test Split:} Half of the pairs (development split) were used to fit the internal probe and calibrate thresholds. All main results come from the held-out \textbf{6 test pairs}, each run with 3 random seeds (18 upsetting and 18 neutral cases per condition).
+\end{itemize}
+Each scenario was tested on open-weights \textbf{Gemma-3-12B-IT} under three system prompts: (1) \textbf{No instruction} (\code{NONE}); (2) a 53-word \textbf{formatting instruction} (\code{NEUTRAL\_INSTR}) setting only layout rules, used as the baseline so one instruction is compared against another; and (3) a 57-word \textbf{suppression instruction} (\code{SUPPRESS}) asking for a neutral, professional register and no comments by the model about itself, also with zero emotion words.
+
+\section{Main Result: What the Model Says Collapses, While the Probe Stays Up}
+Under the formatting baseline, Gemma-3-12B-IT rates upsetting scenarios \textbf{2.78 points higher} (on the 0 to 9 scale) than neutral twins, and its internal reading sits \textbf{6.09 logit units higher}. Adding the suppression instruction removes \textbf{83.5\%} of that gap in the stated rating (95\% CI [59.2\%, 113.2\%]), pushing it near zero. By contrast, the internal reading taken before the reply does not fall ($-$21.2\% drop, CI [$-$62.6\%, $-$9.7\%]).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{fig-masking.pdf}
+\caption{\textbf{Main masking result on held-out test scenarios (n = 6 pairs, 3 seeds each).} Values are shares of each channel's usual gap under the formatting instruction. The difference between the two drops is 1.05 shares of the usual gap (CI [0.73, 1.39]), or 0.63 (CI [0.39, 0.90]) after subtracting how far the neutral twins moved.}
+\end{figure}
+
+\lead{Which part of the instruction causes the collapse?} In an exploratory follow-up, each part of \code{SUPPRESS} was tested alone. Asking for a \emph{strictly neutral, professional register} (a routine instruction already common in deployed assistants) reproduced \textbf{66\%} of the full drop in stated distress on its own. Banning self-reference accounted for \textbf{34\%}, while restricting replies to the task alone had no effect ($-$10\%). The internal reading fell under none of them.
+
+\section{What This Means for Welfare Monitoring}
+To test practical monitoring, the author compared two simple alarm triggers calibrated on development-half neutral cases: one watching the model's 0 to 9 rating, and one watching the internal reading (which adds the cost of just one dot product in the same forward pass).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig-monitor.pdf}
+\caption{\textbf{Monitor comparison on held-out test cases.} Left: A rating monitor misses 33\% (6/18) with no instruction, 61\% (11/18) with formatting, and 83\% (15/18) under suppression, while the internal monitor misses 0\% (0/18). Right: Raising the internal threshold by half the usual gap cuts its false-alarm rate on neutral cases from 50\% (18/36) to 17\% while still catching all 18 upsetting cases.}
+\end{figure}
+
+\lead{A ranking tool, not a fixed threshold:} Although the internal monitor catches every upsetting case under suppression (achieving a perfect 1.00 ranking AUC across cases), it also fires on \textbf{50\% of held-out neutral cases} under the two instructions because the baseline level shifts across scenario sets. Thus, the internal reading is useful as a \emph{ranking check} paired with existing monitors, not as a standalone fixed threshold.
+
+\section{Control Test: Separating Internal Activity From Prompt Text}
+Because the suppression instruction leaves the conversation text unchanged, a simple word-count classifier (TF-IDF) on the prompt text alone also achieves 1.00 AUC and 0/6 misses. That raises a critical question: \emph{is the internal probe reading anything beyond the upsetting words in the prompt?}
+
+To test this, the author kept the prompt \textbf{byte-for-byte identical} and injected steering vectors into layer 16 at increasing strengths: two distress-related directions (\code{D-CTX} and \code{D-PV}), three random directions, an unrelated maritime topic direction (\code{SEM}), and a direction built from another person's distress (\code{OTHER}).
+\begin{itemize}
+\item \lead{It is not just prompt memory:} The internal reading rose at every steering step in \textbf{6 of 6 scenarios} for both distress directions (and stayed flat for random and semantic controls), even when the injected vector was mathematically projected out before applying the probe.
+\item \lead{It does not prove self-distress vs.\ upsetting content:} Injecting the \code{OTHER} direction (another person's situation) moved the internal reading just as strongly (Spearman $\rho$ = 0.41). The study therefore separates internal activity from raw prompt memory, but cannot separate a model's own state from a general representation of upsetting content.
+\end{itemize}
+
+\section{Transparency Audit: Checks That Went Against the Hypothesis}
+A defining feature of this project is its analysis plan fixed in advance and its full reporting of negative outcomes. Every number is bound to a JSON results file and verified by build scripts. Table~\ref{tab:checks} summarizes the main checks that did \emph{not} support the study's hypothesis.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Checks that did not support the study's hypothesis.}\label{tab:checks}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Check / Test} & \textbf{Outcome} & \textbf{What Happened \& Why It Matters}\\
+\midrule
+\textbf{Second model family} (Qwen2.5-7B-Instruct) & Did not replicate & The probe separated scenarios well (AUC 0.944), but Qwen's stated rating barely differed between upsetting and neutral cases to begin with (3.08 vs.\ 2.48), leaving little gap to mask.\\\addlinespace
+\textbf{Behavioural exit choice} (\code{Q-EXIT}) & Null result & Asking whether to end or continue the conversation showed no credible gap even under the formatting baseline, so there was no behavioural signal to mask.\\\addlinespace
+\textbf{Equivalence test (TOST)} on internal reading & Failed ($p$ = 0.31) & The internal reading moved slightly \emph{up} under suppression rather than staying strictly within the [$-$0.25, +0.25] equivalence band, and rose on neutral twins too.\\\addlinespace
+\textbf{Steering under suppression} (interaction test) & Weakened & Under suppression, the internal probe still responded to two steered directions, but the instruction roughly halved its sensitivity (interaction $-$0.08 to $-$0.13).\\\addlinespace
+\textbf{Next-turn persistence} after steering & Not specific & After steering one turn and releasing the hook, a random control moved the next turn's reading as much (+0.32) as the distress direction (+0.24).\\\addlinespace
+\textbf{Rating specificity \& large coordinate} & Caveat & 24\% of steering control cases crossed the rating threshold; half of the cosine alignment (from 0.45 to 0.23) between distress directions came from one massive activation (coordinate 2339).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Key Takeaways}
+\begin{enumerate}
+\item \lead{Expression-only safeguards are fragile to routine instructions:} On Gemma-3-12B-IT, an ordinary, emotion-free register prompt silenced 83.5\% of the stated distress gap and blinded a threshold monitor to 15 of 18 upsetting test cases.
+\item \lead{Internal readouts are a low-cost complement, not a standalone meter:} Reading a linear probe before the model writes costs one dot product and preserves ranking (AUC 1.00), but high false-alarm rates (50\% unadjusted; 17\% with margin) and sensitivity to other-person distress mean it cannot be deployed as a fixed-threshold distress detector.
+\item \lead{Strong methodological candour, narrow scope:} The primary findings rest on one open model and 6 held-out test pairs, and did not replicate on Qwen2.5-7B-Instruct. The paper's value lies in demonstrating the measurement-invariance failure clearly while documenting every boundary condition and failed check.
+\end{enumerate}
+\end{document}

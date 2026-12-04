@@ -17,6 +17,8 @@ The paper is `report/report.pdf` (33 pages). It is a December 2026 revision of t
 figure labels for clarity; the experiments, the data and every number are those of August 2026.
 The August text is kept at `report/report-2026-08.pdf` (29 pages), and `SUBMISSION.md` records
 the August submission.
+A four-page plain-language summary, in black and white, is at `report/summary/summary.pdf`
+(source and figure script in the same folder; `report/summary/build.sh` rebuilds it).
 
 ## Install
 
