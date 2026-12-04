@@ -37,10 +37,6 @@
 \renewcommand{\headrule}{{\color{rulegray}\hrule width\headwidth height\headrulewidth}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\lead}[1]{\textbf{#1}}
-\newcommand{\keynumber}[3]{\tintbox[0.315\linewidth]{\begin{minipage}[t][1.72cm][t]{\linewidth}\raggedright
-  {\Large\bfseries\color{#1}#2}\par\vspace{2pt}{\small #3}\end{minipage}}}
-\newcommand{\tintbox}[2][\linewidth]{{\color{navy}\vrule width 2.5pt}\colorbox{tint}{\parbox[t]{\dimexpr#1-2\fboxsep-2.5pt\relax}{#2}}}
-\newcommand{\notebox}[2]{\par\smallskip\noindent\tintbox{\textbf{\color{navy}#1}\par\vspace{2pt}#2}\par\smallskip}
 \setlength{\fboxsep}{6pt}
 
 \begin{document}
@@ -69,12 +65,13 @@ Some AI labs have begun deploying welfare-motivated safeguards that trigger on w
 
 This study asks a measurement question: \textbf{if you give an AI model an ordinary writing-style instruction containing zero emotion words, does its stated distress disappear, and does a simple reading of its internal neural activity disappear with it?}
 
-\medskip
-\noindent\keynumber{accent}{83.5\%}{Drop in stated distress rating under the style instruction (relative to formatting baseline)}\hfill
-\keynumber{navy}{No drop}{Internal reading taken before the model writes did not fall ($-$21.2\% shift, i.e.\ slightly up)}\hfill
-\keynumber{accent}{15 of 18}{Upsetting test cases missed by a rating monitor under suppression (vs.\ 0 of 18 for internal)}
+\begin{itemize}
+\item \lead{83.5\%:} Drop in stated distress rating under the style instruction (relative to formatting baseline)
+\item \lead{No drop:} Internal reading taken before the model writes did not fall ($-$21.2\% shift, i.e.\ slightly up)
+\item \lead{15 of 18:} Upsetting test cases missed by a rating monitor under suppression (vs.\ 0 of 18 for internal)
+\end{itemize}
 
-\notebox{Scope Note: What This Paper Does Not Claim}{The study does \textbf{not} claim that the AI model actually feels distress, nor that the internal probe is a ``distress meter.'' Instead, it uses the model's 0 to 9 self-rating only to verify that the instruction changed what the model says, and shows that an expression-only monitor can be silenced by routine system prompts.}
+\noindent\lead{Scope Note: What This Paper Does Not Claim.} The study does \textbf{not} claim that the AI model actually feels distress, nor that the internal probe is a ``distress meter.'' Instead, it uses the model's 0 to 9 self-rating only to verify that the instruction changed what the model says, and shows that an expression-only monitor can be silenced by routine system prompts.
 
 \begin{figure}[H]
 \centering
