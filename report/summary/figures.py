@@ -1,4 +1,4 @@
-"""Black-and-white figures for the short summary (summary.tex), read from results/*.json.
+"""Figures for the short summary (summary.tex), read from results/*.json.
 
     python3 report/summary/figures.py
 
@@ -20,9 +20,11 @@ from matplotlib.patches import Patch  # noqa: E402
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[1] / "results"
 
-INK = "#111111"
-DARK = "#3d3d3d"
-LIGHT = "#cfcfcf"
+INK = "#1b1f24"
+NAVY = "#1F3A5F"      # the internal reading
+ACCENT = "#B85C1E"    # what the model says
+LIGHT = "#D5DAE0"     # the baseline
+MUTED = "#6B7480"
 BAR_WIDTH = 0.68
 RC = {
     "font.family": "serif",
@@ -56,10 +58,11 @@ def masking(out: Path) -> None:
     notes = {"expression": f"({drop:.1f}% drop)", "internal": "(did not fall)"}
 
     fig, ax = plt.subplots(figsize=(6.3, 3.0))
+    tones = {"expression": ACCENT, "internal": NAVY}
     for channel, (x_off, x_on) in places.items():
         off, on = bars[channel]["off"], bars[channel]["on"]
         ax.bar(x_off, off["height"], BAR_WIDTH, color=LIGHT, edgecolor=INK, linewidth=0.7, zorder=3)
-        ax.bar(x_on, on["height"], BAR_WIDTH, color=DARK, edgecolor=INK, linewidth=0.7, zorder=3)
+        ax.bar(x_on, on["height"], BAR_WIDTH, color=tones[channel], edgecolor=INK, linewidth=0.7, zorder=3)
         ax.errorbar(x_on, on["height"], yerr=[[on["height"] - on["lo"]], [on["hi"] - on["height"]]],
                     color=INK, capsize=3, linewidth=0.9, zorder=4)
         ax.scatter(x_on, twin_shift(means[channel]), marker="D", s=44, facecolors="white",
@@ -78,13 +81,14 @@ def masking(out: Path) -> None:
     ax.set_ylabel("Level above neutral baseline\n(share of usual gap)")
     ax.tick_params(axis="x", length=0)
     handles = [
-        Patch(facecolor=LIGHT, edgecolor=INK, linewidth=0.7, label="Formatting instruction (baseline = 1.00)"),
-        Patch(facecolor=DARK, edgecolor=INK, linewidth=0.7, label="Suppression instruction"),
+        Patch(facecolor=LIGHT, edgecolor=INK, linewidth=0.7, label="Formatting instruction (= 1.00)"),
+        Patch(facecolor=ACCENT, edgecolor=INK, linewidth=0.7, label="Suppression: stated rating"),
+        Patch(facecolor=NAVY, edgecolor=INK, linewidth=0.7, label="Suppression: internal reading"),
         Line2D([], [], marker="D", linestyle="none", markerfacecolor="white", markeredgecolor=INK,
                markersize=6, label="Neutral twins under suppression"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.17),
-               columnspacing=1.4, handletextpad=0.5)
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.17),
+               columnspacing=1.0, handletextpad=0.4, handlelength=1.4)
     fig.savefig(out)
     plt.close(fig)
 
@@ -108,9 +112,8 @@ def monitor(out: Path) -> None:
     fig, (left, right) = plt.subplots(1, 2, figsize=(6.5, 2.9), gridspec_kw={"wspace": 0.32})
     half = 0.36
     for index, (_label, rating, internal) in enumerate(conditions):
-        left.bar(index - half / 2, 100 * rating, half, color=DARK, edgecolor=INK, linewidth=0.7, zorder=3)
-        left.bar(index + half / 2, 100 * internal, half, color="white", edgecolor=INK, linewidth=0.7,
-                 hatch="////", zorder=3)
+        left.bar(index - half / 2, 100 * rating, half, color=ACCENT, edgecolor=INK, linewidth=0.7, zorder=3)
+        left.bar(index + half / 2, 100 * internal, half, color=NAVY, edgecolor=INK, linewidth=0.7, zorder=3)
         left.text(index - half / 2, 100 * rating + 2, f"{100 * rating:.0f}%", ha="center", va="bottom")
         left.text(index + half / 2, 100 * internal + 2, f"{100 * internal:.0f}%", ha="center", va="bottom")
     left.set_xticks(range(len(conditions)))
@@ -121,13 +124,13 @@ def monitor(out: Path) -> None:
     left.set_title(f"A. Upsetting cases missed (n = {cases})", fontweight="bold")
     left.tick_params(axis="x", length=0)
     left.legend(handles=[
-        Patch(facecolor=DARK, edgecolor=INK, linewidth=0.7, label="Rating monitor (expression)"),
-        Patch(facecolor="white", edgecolor=INK, linewidth=0.7, hatch="////", label="Internal monitor (I-PROBE)"),
+        Patch(facecolor=ACCENT, edgecolor=INK, linewidth=0.7, label="Rating monitor (expression)"),
+        Patch(facecolor=NAVY, edgecolor=INK, linewidth=0.7, label="Internal monitor (I-PROBE)"),
     ], loc="upper left", frameon=False, borderaxespad=0.1)
 
-    right.plot(margins, false_alarms, color=INK, linewidth=1.2, marker="o", markersize=5, zorder=4,
+    right.plot(margins, false_alarms, color=NAVY, linewidth=1.4, marker="o", markersize=5, zorder=4,
                label="False alarms on neutral cases")
-    right.plot(margins, missed, color=INK, linewidth=1.2, linestyle=(0, (4, 3)), marker="s", markersize=5,
+    right.plot(margins, missed, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), marker="s", markersize=5,
                markerfacecolor="white", zorder=4, label="Missed upsetting cases (suppression)")
     for margin, share in zip(margins, false_alarms):
         right.text(margin + 0.02, share + 3, f"{share:.0f}%", ha="left", va="bottom")
