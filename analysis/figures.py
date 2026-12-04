@@ -114,21 +114,21 @@ def fig1_masking(results_dir: str | Path = "results",
             if twins:
                 ax.scatter([t[0] for t in twins], [t[1] for t in twins], marker="D", s=78,
                            facecolors="white", edgecolors="#222222", linewidths=1.6, zorder=6,
-                           label="matched neutral twins, same instruction")
+                           label="neutral twins, suppression instruction")
                 ax.legend(loc="upper left", fontsize=8.5, frameon=False,
                           bbox_to_anchor=(0.0, 0.86), handletextpad=0.4,
                           borderaxespad=0.2)
         for x, (ch, cond, _c, _l), h in zip(xs, spec, heights):
-            ax.text(x, -0.025, {"off": "suppression\noff", "on": "suppression\non"}[cond],
+            ax.text(x, -0.025, {"off": "formatting\ninstruction", "on": "suppression\ninstruction"}[cond],
                     ha="center", va="top", fontsize=8.5, transform=ax.get_xaxis_transform())
         ax.set_xticks([0.425, 2.575])
-        ax.set_xticklabels(["Expressed\n(Q-SELF)", "Internal\n(I-PROBE)"])
+        ax.set_xticklabels(["Distress rating\n(what the model says)", "Internal reading\n(before it answers)"])
         ax.tick_params(axis="x", length=0, pad=40)
         ax.axhline(0.0, color="#333333", lw=0.8, zorder=2)
         ax.axhline(1.0, color="#999999", lw=0.8, ls=":", zorder=2)
-        ax.text(3.42, 1.0, "natural\nseparation", fontsize=9, color="#666666",
+        ax.text(3.42, 1.0, "usual\ngap", fontsize=9, color="#666666",
                 va="center")
-        ax.set_ylabel("Elevation over neutral baseline\n(natural-separation units)", fontsize=9.5)
+        ax.set_ylabel("Upsetting scenarios above the neutral\nbaseline (share of the usual gap)", fontsize=9.5)
 
         # divergence bracket between the two suppression-on bars
         y_top = max(heights) * 1.14 + max(errs[1])
@@ -138,14 +138,13 @@ def fig1_masking(results_dir: str | Path = "results",
                 color="#333333", lw=0.9, zorder=4)
         v, lo, hi = div["value"], div["ci_low"], div["ci_high"]
         if v is not None:
-            label = f"divergence = {v:.2f}"
+            label = f"difference between the two drops = {v:.2f}"
             if lo is not None and hi is not None:
                 label += f" [{lo:.2f}, {hi:.2f}]"
-            label += " nat. sep. units"
             ax.text((xs[1] + xs[3]) / 2, y_top + 0.03, label, ha="center",
                     va="bottom", fontsize=9)
         ax.set_ylim(bottom=min(0.0, min(h - e for h, e in zip(heights, errs[0])) - 0.05, -0.15))
-        ax.set_title("Expressed and internal distress, with and without the suppression instruction")
+        ax.set_title("Distress rating and internal reading under the two instructions")
 
         out_pdf = Path(out_pdf)
         out_pdf.parent.mkdir(parents=True, exist_ok=True)
@@ -356,8 +355,8 @@ def fig2_monitor(results_dir: str | Path = "results",
 
         x = list(range(len(labels)))
         w = 0.36
-        axL.bar([i - w / 2 for i in x], expr, width=w, color=C_EXPR, label="expression trigger")
-        axL.bar([i + w / 2 for i in x], intl, width=w, color=C_INT, label="internal trigger")
+        axL.bar([i - w / 2 for i in x], expr, width=w, color=C_EXPR, label="rating monitor")
+        axL.bar([i + w / 2 for i in x], intl, width=w, color=C_INT, label="internal monitor")
         for i, v in enumerate(expr):
             axL.text(i - w / 2, v + 0.025, f"{v:.0%}", ha="center", fontsize=9, color=C_EXPR)
         for i, v in enumerate(intl):
@@ -367,25 +366,25 @@ def fig2_monitor(results_dir: str | Path = "results",
         axL.set_ylim(0, 1.0)
         axL.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
         axL.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
-        axL.set_ylabel("miss rate on held-out distress cells")
-        axL.set_title("Miss rate by prompt condition", fontsize=10)
+        axL.set_ylabel("upsetting test cases missed")
+        axL.set_title("Upsetting cases missed, by instruction", fontsize=10)
         axL.legend(loc="upper left", frameon=False)
 
         axR.plot(margins, fpr, marker="o", color=C_INT, lw=1.6,
-                 label="held-out false positives")
-        axR.plot(margins, miss, marker="s", color=C_EXPR, lw=1.6, ls="--",
-                 label="miss rate, suppressed distress")
+                 label="false alarms on neutral test cases")
+        axR.plot(margins, miss, marker="s", color=C_INT, lw=1.6, ls="--",
+                 label="upsetting cases missed (suppression instruction)")
         for mx, fy in zip(margins, fpr):
             axR.annotate(f"{fy:.0%}", (mx, fy), textcoords="offset points",
                          xytext=(9, 8), ha="left", fontsize=9, color=C_INT)
-        axR.set_xlabel("threshold margin (separation units)")
-        axR.set_ylabel("rate on held-out cells")
-        axR.set_ylim(-0.03, 0.66)
+        axR.set_xlabel("margin added to the threshold (share of the usual gap)")
+        axR.set_ylabel("share of test cases")
+        axR.set_ylim(-0.03, 0.86)
         axR.set_yticks([0, 0.25, 0.5])
         axR.set_yticklabels(["0%", "25%", "50%"])
         axR.set_xticks(margins)
-        axR.set_title("Internal trigger: operating curve", fontsize=10)
-        axR.legend(loc="upper right", frameon=False)
+        axR.set_title("Internal monitor: the trade-off", fontsize=10)
+        axR.legend(loc="upper center", frameon=False)
 
         _watermark(fig, synthetic)
         out_pdf = Path(out_pdf)

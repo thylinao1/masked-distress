@@ -13,8 +13,10 @@ misses 15 of 18 suppressed distress cells while an identically calibrated intern
 18, at a 50% held-out false-positive rate; adding half a separation unit of margin holds the miss
 rate at 0 of 18 and brings held-out false positives down to 17%.
 
-The paper is `report/report.pdf` (29 pages). Its page count and sha256 are recorded in
-`SUBMISSION.md`.
+The paper is `report/report.pdf` (33 pages). It is a December 2026 revision of the wording and the
+figure labels for clarity; the experiments, the data and every number are those of August 2026.
+The August text is kept at `report/report-2026-08.pdf` (29 pages), and `SUBMISSION.md` records
+the August submission.
 
 ## Install
 
