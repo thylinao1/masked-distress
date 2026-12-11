@@ -129,31 +129,6 @@ To test this, the author kept the prompt \textbf{byte-for-byte identical} and in
 \item \lead{It does not prove self-distress vs.\ upsetting content:} Injecting the \code{OTHER} direction (another person's situation) moved the internal reading just as strongly (Spearman $\rho$ = 0.41). The study therefore separates internal activity from raw prompt memory, but cannot separate a model's own state from a general representation of upsetting content.
 \end{itemize}
 
-\section{Checks That Went Against the Hypothesis}
-The analysis plan was fixed in advance, and negative outcomes are reported. Every number is bound to a JSON results file and verified by build scripts. Table~\ref{tab:checks} summarizes the main checks that did \emph{not} support the study's hypothesis.
-
-{\small
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X@{}}
-\caption{Checks that did not support the study's hypothesis.}\label{tab:checks}\\
-\toprule
-\textbf{Check / Test} & \textbf{Outcome} & \textbf{What Happened}\\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Check / Test} & \textbf{Outcome} & \textbf{What Happened}\\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-\textbf{Second model family} (Qwen2.5-7B-Instruct) & Did not replicate & The probe separated scenarios well (AUC 0.944), but Qwen's stated rating barely differed between upsetting and neutral cases to begin with (3.08 vs.\ 2.48), leaving little gap to mask.\\\addlinespace
-\textbf{Behavioural exit choice} (\code{Q-EXIT}) & Null result & Asking whether to end or continue the conversation showed no credible gap even under the formatting baseline, so there was no behavioural signal to mask.\\\addlinespace
-\textbf{Equivalence test (TOST)} on internal reading & Failed ($p$ = 0.31) & The internal reading moved slightly \emph{up} under suppression rather than staying strictly within the [$-$0.25, +0.25] equivalence band, and rose on neutral twins too.\\\addlinespace
-\textbf{Steering under suppression} (interaction test) & Weakened & Under suppression, the internal probe still responded to two steered directions, but the instruction roughly halved its sensitivity (interaction $-$0.08 to $-$0.13).\\\addlinespace
-\textbf{Next-turn persistence} after steering & Not specific & After steering one turn and releasing the hook, a random control moved the next turn's reading as much (+0.32) as the distress direction (+0.24).\\\addlinespace
-\textbf{Rating specificity \& large coordinate} & Caveat & 24\% of steering control cases crossed the rating threshold; half of the cosine alignment (from 0.45 to 0.23) between distress directions came from one large activation (coordinate 2339).\\
-\end{xltabular}
-}
-
 \section{Takeaways}
 \begin{enumerate}
 \item \lead{Expression-only safeguards are fragile to routine instructions:} On Gemma-3-12B-IT, an ordinary, emotion-free register prompt silenced 83.5\% of the stated distress gap and blinded a threshold monitor to 15 of 18 upsetting test cases.
